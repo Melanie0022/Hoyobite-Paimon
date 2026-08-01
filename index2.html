@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taverna Teyvat & Astral Eats | HoYoMenu</title>
+  <style>
+    :root {
+      --bg-dark: #0f141d;
+      --card-bg: #1a2230;
+      --primary-cyan: #00f0ff;
+      --gold-accent: #f3d267;
+      --text-light: #eceff4;
+      --text-muted: #8899ac;
+      --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      line-height: 1.6;
+      background-image: radial-gradient(circle at 50% 20%, #1e293b 0%, var(--bg-dark) 80%);
+      min-height: 100vh;
+    }
+
+    /* Encabezado y Navegación */
+    header {
+      background: rgba(26, 34, 48, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--gold-accent);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 2rem;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .paimon-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-accent);
+      object-fit: cover;
+      background-color: #141b26;
+      box-shadow: 0 0 8px rgba(243, 210, 103, 0.5);
+    }
+
+    .logo-text {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gold-accent);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px rgba(243, 210, 103, 0.4);
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-menu a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.3s;
+      cursor: pointer;
+    }
+
+    .nav-menu a:hover, .nav-menu a.active-nav {
+      color: var(--primary-cyan);
+    }
+
+    .cart-btn-trigger {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--primary-cyan);
+      color: var(--primary-cyan);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s;
+    }
+
+    .cart-btn-trigger:hover {
+      background: var(--primary-cyan);
+      color: var(--bg-dark);
+      box-shadow: 0 0 12px var(--primary-cyan);
+    }
+
+    .cart-badge {
+      background: var(--gold-accent);
+      color: var(--bg-dark);
+      border-radius: 50%;
+      padding: 0.1rem 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    /* Estructura SPA */
+    .page-section {
+      display: none; 
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 1rem;
+    }
+
+    .page-section.active-page {
+      display: block;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 2rem;
+      color: var(--gold-accent);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 0.5rem;
+      position: relative;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 3px;
+      background: var(--primary-cyan);
+      margin: 0.5rem auto 0;
+    }
+
+    /* Banner Inicio */
+    .hero {
+      text-align: center;
+      padding-top: 1rem;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+    }
+
+    .hero p {
+      color: var(--primary-cyan);
+      font-size: 1.1rem;
+    }
+
+    /* Descripción de la Empresa */
+    .about-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(243, 210, 103, 0.3);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      max-width: 900px;
+      margin: 1.5rem auto 0;
+    }
+
+    /* Sobre Nosotros Layout */
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .about-block {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 2rem;
+      border-radius: 10px;
+    }
+
+    .about-block h3 {
+      color: var(--primary-cyan);
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+    }
+
+    /* Descuentos Banner */
+    .discounts-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .discount-card {
+      background: linear-gradient(135deg, #1f1a3a 0%, #111625 100%);
+      border: 2px dashed var(--gold-accent);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .discount-badge {
+      position: absolute;
+      top: 10px;
+      right: -30px;
+      background: #ff4757;
+      color: white;
+      transform: rotate(45deg);
+      padding: 0.2rem 2.5rem;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    /* Servicios Ofrecidos */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .service-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      transition: transform 0.3s;
+    }
+
+    .service-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary-cyan);
+    }
+
+    .service-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .service-card h3 {
+      color: var(--gold-accent);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Filtros por Categoría */
+    .icon-categories {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin: 2rem 0;
+      flex-wrap: wrap;
+    }
+
+    .cat-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(243, 210, 103, 0.2);
+      border-radius: 12px;
+      padding: 0.8rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      min-width: 95px;
+    }
+
+    .cat-card.active, .cat-card:hover {
+      border-color: var(--gold-accent);
+      background: rgba(243, 210, 103, 0.15);
+      transform: translateY(-3px);
+    }
+
+    /* Catálogo Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 2rem;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary-cyan);
+    }
+
+    .rarity-5 { border-top: 4px solid var(--gold-accent); }
+    .rarity-4 { border-top: 4px solid #a256e2; }
+    .rarity-3 { border-top: 4px solid #4895ef; }
+
+    .card-img-container {
+      width: 100%;
+      height: 180px;
+      background: #141b26;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .rarity-stars { color: var(--gold-accent); font-size: 0.8rem; }
+
+    .game-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--primary-cyan);
+      display: inline-block;
+      margin: 0.4rem 0;
+      font-weight: bold;
+      width: fit-content;
+    }
+
+    .product-title { font-size: 1.1rem; color: #fff; margin-bottom: 0.2rem; }
+    .product-effect { font-size: 0.8rem; color: var(--gold-accent); font-style: italic; margin-bottom: 0.5rem; }
+    .product-desc { font-size: 0.8rem; color: var(--text-muted); flex-grow: 1; margin-bottom: 1rem; }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .price { font-size: 1.1rem; font-weight: bold; }
+    .old-price { font-size: 0.85rem; color: var(--text-muted); text-decoration: line-through; margin-right: 0.3rem;}
+
+    .btn-cook {
+      background: transparent;
+      border: 1px solid var(--primary-cyan);
+      color: var(--primary-cyan);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cook:hover {
+      background: var(--primary-cyan);
+      color: var(--bg-dark);
+    }
+
+    /* Tabla de Redes */
+    .table-container {
+      overflow-x: auto;
+      margin-top: 1.5rem;
+    }
+
+    .network-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+    }
+
+    .network-table th, .network-table td {
+      padding: 1.2rem 1rem;
+      text-align: left;
+    }
+
+    .network-table th {
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--primary-cyan);
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      border-bottom: 2px solid var(--primary-cyan);
+    }
+
+    .network-table tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .network-table tr:hover {
+      background: rgba(243, 210, 103, 0.05);
+    }
+
+    .network-table td strong {
+      color: var(--gold-accent);
+    }
+
+    .net-type-badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .badge-privada { background: rgba(255, 71, 87, 0.15); color: #ff4757; border: 1px solid #ff4757; }
+    .badge-interna { background: rgba(243, 210, 103, 0.15); color: var(--gold-accent); border: 1px solid var(--gold-accent); }
+    .badge-publica { background: rgba(0, 240, 255, 0.15); color: var(--primary-cyan); border: 1px solid var(--primary-cyan); }
+
+    /* Estilos del Diagrama de Red en la Web */
+    .network-diagram-container {
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .diagram-title {
+      color: var(--gold-accent);
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1.5rem;
+    }
+
+    .diagram-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .diagram-node {
+      background: #141b26;
+      border: 2px solid var(--primary-cyan);
+      border-radius: 8px;
+      padding: 0.8rem 1.5rem;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    }
+
+    .router-node { border-color: var(--gold-accent); }
+    .switch-node { border-color: var(--primary-cyan); }
+
+    .node-icon { font-size: 1.5rem; margin-bottom: 0.2rem; }
+    .node-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    .diagram-line {
+      width: 3px;
+      height: 30px;
+      background: var(--primary-cyan);
+    }
+
+    .diagram-branches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    .branch-card {
+      background: rgba(20, 27, 38, 0.9);
+      border-radius: 8px;
+      padding: 1.2rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .branch-card h4 {
+      color: #fff;
+      font-size: 1rem;
+      margin-top: 0.3rem;
+    }
+
+    .branch-card p {
+      font-size: 0.85rem;
+      color: var(--gold-accent);
+      font-weight: bold;
+    }
+
+    /* Ubicación */
+    .location-container {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .location-container { grid-template-columns: 1fr; }
+    }
+
+    .location-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .location-info h3 { color: var(--gold-accent); font-size: 1.4rem; }
+    .location-info p { color: var(--text-muted); }
+    .map-frame { width: 100%; height: 300px; border: 0; border-radius: 8px; }
+
+    /* Contacto */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+
+    .contact-form {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .social-links-box {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .social-links-box h3 {
+      color: var(--gold-accent);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 0.5rem;
+    }
+
+    .social-item a {
+      color: var(--primary-cyan);
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.2s;
+    }
+    .social-item a:hover { color: var(--gold-accent); }
+
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; margin-bottom: 0.4rem; color: var(--text-light); font-weight: 600; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 0.8rem; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.2);
+      background: var(--bg-dark); color: #fff; font-family: inherit;
+    }
+    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary-cyan); box-shadow: 0 0 8px rgba(0, 240, 255, 0.3); }
+
+    .btn-submit {
+      width: 100%; background: var(--gold-accent); color: var(--bg-dark); border: none;
+      padding: 0.8rem; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-submit:hover { background: #ffe285; }
+
+    /* Drawer Carrito */
+    .cart-drawer {
+      position: fixed; top: 0; right: -400px; width: 380px; height: 100%;
+      background: #141b26; border-left: 2px solid var(--gold-accent);
+      box-shadow: -5px 0 25px rgba(0,0,0,0.8); z-index: 200;
+      transition: right 0.3s ease; display: flex; flex-direction: column; padding: 1.5rem;
+    }
+
+    .cart-drawer.open { right: 0; }
+    .cart-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; }
+    .close-cart { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+    .cart-items { flex-grow: 1; overflow-y: auto; margin: 1rem 0; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 0.8rem; border-radius: 6px; margin-bottom: 0.8rem; }
+    .cart-footer { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem; }
+    .total-price { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; margin-bottom: 1rem; }
+
+    footer { text-align: center; padding: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.05); color: var(--text-muted); font-size: 0.85rem; margin-top: 4rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado -->
+  <header>
+    <div class="nav-container">
+      <div class="logo-container" onclick="navigateTo('inicio')" style="cursor: pointer;">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmHbmTmlgGh0vSjMHMVgw9ztf3N7ATs6OKgTFDXGWCj4BVTT7sbF4Gorc&s=10" alt="Paimon Logo" class="paimon-logo">
+        <span class="logo-text">HoYoBites</span>
+      </div>
+
+      <ul class="nav-menu">
+        <li><a onclick="navigateTo('inicio')" id="nav-inicio" class="active-nav">Inicio</a></li>
+        <li><a onclick="navigateTo('servicios')" id="nav-servicios">Servicios</a></li>
+        <li><a onclick="navigateTo('sobre-nosotros')" id="nav-sobre-nosotros">Sobre Nosotros</a></li>
+        <li><a onclick="navigateTo('redes')" id="nav-redes">Redes</a></li>
+        <li><a onclick="navigateTo('ubicacion')" id="nav-ubicacion">Ubicación</a></li>
+        <li><a onclick="navigateTo('contacto')" id="nav-contacto">Contacto</a></li>
+      </ul>
+
+      <button class="cart-btn-trigger" id="openCart">
+        🛒 Carrito <span class="cart-badge" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SECCIÓN 1: INICIO Y MENÚ -->
+  <section id="inicio" class="page-section active-page hero">
+    <h1>Restaurante Multiverso</h1>
+    <p>Platillos mágicos inspeccionados por Paimon la Mejor Guía de Comida</p>
+
+    <!-- Subsección de Descuentos Activos -->
+    <div style="margin-top: 2rem;">
+      <h3 style="color: var(--primary-cyan); font-size: 1.2rem; margin-bottom: 1rem; text-transform: uppercase;">⚡ Evento por Tiempo Limitado: Bonus de Recarga Culinaria ⚡</h3>
+      <div class="discounts-container">
+        <div class="discount-card">
+          <div class="discount-badge">HOT</div>
+          <span style="font-size: 2rem;">🎫</span>
+          <h4 style="color: var(--gold-accent); margin: 0.5rem 0;">Código: TRAZACAMINOS</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Consigue un 15% de descuento en cualquier combo usando este código en tu checkout.</p>
+        </div>
+        <div class="discount-card">
+          <span style="font-size: 2rem;">⏰</span>
+          <h4 style="color: var(--gold-accent); margin: 0.5rem 0;">Hora Feliz de Mondstadt</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">De 4:00 PM a 6:00 PM, ¡todas las bebidas de Teyvat tienen un 20% de descuento directo!</p>
+        </div>
+        <div class="discount-card">
+          <span style="font-size: 2rem;">🌟</span>
+          <h4 style="color: var(--gold-accent); margin: 0.5rem 0;">Check-in Diario</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Muestra tu rango de aventura en caja y recibe un postre de 3 estrellas totalmente gratis.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categorías Dinámicas -->
+    <div class="icon-categories">
+      <div class="cat-card active" onclick="filterMenu('all', this)">
+        <span style="font-size: 1.8rem;">✨</span>
+        <span>Todos</span>
+      </div>
+      <div class="cat-card" onclick="filterMenu('combos', this)">
+        <span style="font-size: 1.8rem;">📦</span>
+        <span>Combos</span>
+      </div>
+      <div class="cat-card" onclick="filterMenu('ramen', this)">
+        <span style="font-size: 1.8rem;">🍜</span>
+        <span>Ramen</span>
+      </div>
+      <div class="cat-card" onclick="filterMenu('carnes', this)">
+        <span style="font-size: 1.8rem;">🍖</span>
+        <span>Carnes</span>
+      </div>
+      <div class="cat-card" onclick="filterMenu('postres', this)">
+        <span style="font-size: 1.8rem;">🍡</span>
+        <span>Postres</span>
+      </div>
+      <div class="cat-card" onclick="filterMenu('bebidas', this)">
+        <span style="font-size: 1.8rem;">🧋</span>
+        <span>Bebidas</span>
+      </div>
+    </div>
+
+    <!-- Grid de Productos -->
+    <div class="product-grid" id="productGrid"></div>
+
+    <div class="about-card">
+      <p><strong>HoYoBites</strong> es la primeira cadena culinaria interdimensional especializada en recrear de forma oficial y artesanal las recetas más icónicas de los universos de <em>Genshin Impact, Honkai: Star Rail y Zenless Zone Zero</em>. Fundada bajo la supervisión culinaria de Paimon, nuestra misión es brindar experiencias gastronómicas que restauren tu vida, energía y espíritu aventurero.</p>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: SERVICIOS OFRECIDOS -->
+  <section id="servicios" class="page-section">
+    <h2 class="section-title">Servicios Ofrecidos</h2>
+    <p class="section-subtitle">Soluciones culinarias avanzadas para viajeros y comensales de todo el multiverso</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">🛵</div>
+        <h3>Entrega Express Vía Portal</h3>
+        <p>Llevamos tus alimentos calientes a cualquier punto de la ciudad en tiempo récord usando micro-portales estables.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🎉</div>
+        <h3>Banquetes para Gremios</h3>
+        <p>Catering temático personalizado para eventos de esports, reuniones de gremios, cumpleaños y celebraciones masivas.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">👨‍🍳</div>
+        <h3>Talleres de Alquimia Culinaria</h3>
+        <p>Aprende a preparar tus propios platillos de 5 estrellas con técnicas secretas y chefs certificados interdimensionales.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🌟</div>
+        <h3>Reservas VIP de la Linterna</h3>
+        <p>Salones privados ambientados en el festival de la Linterna de Liyue o el Vagón del Expreso Astral para cenas exclusivas.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🧪</div>
+        <h3>Modificadores de Atributos</h3>
+        <p>Personalización de platillos para buffear tus estadísticas del día: añade ingredientes para más resistencia al frío o energía extra.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">☕</div>
+        <h3>Bar de Café Interdimensional</h3>
+        <p>Estación móvil de bebidas energéticas y elixires de New Eridu directo a tu espacio de trabajo o estudio.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: SOBRE NOSOTROS -->
+  <section id="sobre-nosotros" class="page-section">
+    <h2 class="section-title">Sobre Nosotros</h2>
+    <p class="section-subtitle">Conoce al equipo detrás de la magia gastronómica interdimensional</p>
+    
+    <div class="about-card" style="margin-bottom: 2rem;">
+      <h3 style="color: var(--gold-accent); margin-bottom: 0.8rem; font-size: 1.5rem;">Nuestra Historia</h3>
+      <p>HoYoBites nació en el año 2026 cuando un grupo de cocineros aventureros y maestros de la ingeniería de sistemas decidieron estabilizar un puente de datos cuánticos entre nuestro mundo y el multiverso de HoYoverse. Cansados de solo ver las delicias en pantallas, automatizamos hornos mediante tecnología IoT para replicar con precisión molecular la densidad, textura y efectos de restauración física de los mejores platillos de Mondstadt, Liyue, Belobog y más allá.</p>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-block">
+        <h3>Misión Culinaria</h3>
+        <p>Transformar la fantasía digital en experiencias gastronómicas reales y memorables. Nos esforzamos por conseguir ingredientes orgánicos exóticos que simulen perfectamente los recursos del juego, alimentando el cuerpo y la pasión de las comunidades gamer y geek.</p>
+      </div>
+      <div class="about-block">
+        <h3>Visión de Futuro</h3>
+        <p>Convertirnos en la red de tabernas interdimensionales líder a nivel global, expandiendo nuestros nodos de entrega express y automatización de cocina en múltiples regiones del planeta, siempre garantizando ciberseguridad en nuestras transacciones de Mora y datos de comensales.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 4: ADMINISTRACIÓN DE REDES -->
+  <section id="redes" class="page-section">
+    <h2 class="section-title">MIS REDES</h2>
+    
+    <!-- Contenedor del Diagrama de Red Packet Tracer -->
+    <div class="network-diagram-container">
+      <h3 class="diagram-title">⚡ Topología Lógica y Física (Packet Tracer) ⚡</h3>
+      <div class="diagram-box">
+        <div class="diagram-node router-node">
+          <span class="node-icon">🖧</span>
+          <strong>Router Principal</strong>
+          <span class="node-sub">Gateway / Inter-VLAN</span>
+        </div>
+        <div class="diagram-line"></div>
+        <div class="diagram-node switch-node">
+          <span class="node-icon">🔀</span>
+          <strong>Switch Central</strong>
+          <span class="node-sub">Trunk / VLANs 10, 20, 30</span>
+        </div>
+        <div class="diagram-branches">
+          <div class="branch-card rarity-5">
+            <span class="net-type-badge badge-privada">VLAN 10</span>
+            <h4>Administrativa</h4>
+            <p>10.120.10.0 /25</p>
+            <span class="node-sub">PCs de Cobro y Base de Datos</span>
+          </div>
+          <div class="branch-card rarity-4">
+            <span class="net-type-badge badge-interna">VLAN 20</span>
+            <h4>Operativa (IoT)</h4>
+            <p>172.16.50.0 /24</p>
+            <span class="node-sub">Hornos y Drones de Reparto</span>
+          </div>
+          <div class="branch-card rarity-3">
+            <span class="net-type-badge badge-publica">VLAN 30</span>
+            <h4>Invitados / WiFi</h4>
+            <p>192.168.88.0 /22</p>
+            <span class="node-sub">Access Point & Trazacaminos</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="network-table">
+        <thead>
+          <tr>
+            <th>Red</th>
+            <th>IP</th>
+            <th>Máscara</th>
+            <th>Hosts</th>
+            <th>Tipo de Red</th>
+            <th>Descripción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Administrativa</strong></td>
+            <td>10.120.10.0</td>
+            <td>255.255.255.128 (/25)</td>
+            <td>126</td>
+            <td><span class="net-type-badge badge-privada">Privada (LAN)</span></td>
+            <td>Contabilidad, base de datos de pedidos y terminales de cobro de Mora protegidas.</td>
+          </tr>
+          <tr>
+            <td><strong>Operativa</strong></td>
+            <td>172.16.50.0</td>
+            <td>255.255.255.0 (/24)</td>
+            <td>254</td>
+            <td><span class="net-type-badge badge-interna">Interna (IoT)</span></td>
+            <td>Conexión para hornos automáticos de alquimia culinaria y drones de reparto express.</td>
+          </tr>
+          <tr>
+            <td><strong>Invitados / WiFi</strong></td>
+            <td>192.168.88.0</td>
+            <td>255.255.252.0 (/22)</td>
+            <td>1022</td>
+            <td><span class="net-type-badge badge-publica">Pública (WLAN)</span></td>
+            <td>Acceso inalámbrico de alta velocidad para comensales, viajeros y trazacaminos.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 5: UBICACIÓN Y MAPA -->
+  <section id="ubicacion" class="page-section">
+    <h2 class="section-title">Nuestra Ubicación</h2>
+    <div class="location-container">
+      <div class="location-info">
+        <h3>📍 Taverna Central HoYoBites</h3>
+        <p><strong>Dirección:</strong> Distrito Gamer Akihabara, Edificio HoYoTower #77, Tokio, Japón / Portal Interdimensional Teyvat-Express.</p>
+        <p><strong>Horario de Atención:</strong> Lunes a Domingo: 10:00 AM - 11:00 PM</p>
+        <p><strong>Teléfono:</strong> +81 3-5555-PAIMON</p>
+      </div>
+      <iframe 
+        class="map-frame" 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3240.037142750371!2d139.7698544!3d35.6997223!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188c1d234857b1%3A0x868b37e0c03144c3!2sAkihabara%20Electric%20Town!5e0!3m2!1ses!2s!4v1710000000000!5m2!1ses!2s" 
+        allowfullscreen="" 
+        loading="lazy">
+      </iframe>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 6: CONTACTO -->
+  <section id="contacto" class="page-section">
+    <h2 class="section-title">Contáctanos</h2>
+    <div class="contact-grid">
+      <form class="contact-form" onsubmit="event.preventDefault(); alert('¡Mensaje enviado con éxito a la Paimon-Mesa de Ayuda!');">
+        <div class="form-group">
+          <label for="nombre">Nombre Completo:</label>
+          <input type="text" id="nombre" placeholder="Ej. Viajero / Trazacaminos" required>
+        </div>
+        <div class="form-group">
+          <label for="correo">Correo Electrónico:</label>
+          <input type="email" id="correo" placeholder="tu@correo.com" required>
+        </div>
+        <div class="form-group">
+          <label for="mensaje">Mensaje:</label>
+          <textarea id="mensaje" rows="5" placeholder="Escribe tus dudas o reservas aquí..." required></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Enviar Mensaje</button>
+      </form>
+
+      <div class="social-links-box">
+        <h3>Siguenos en Línea</h3>
+        <div class="social-item">
+          <strong>TikTok:</strong> <a href="#" target="_blank">@HoYoBites_Official</a>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Recetas rápidas y cosplay culinario.</p>
+        </div>
+        <div class="social-item">
+          <strong>Instagram:</strong> <a href="#" target="_blank">@hoyobites_taverna</a>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Anuncios de platillos diarios en HD.</p>
+        </div>
+        <div class="social-item">
+          <strong>Discord:</strong> <a href="#" target="_blank">Servidor Oficial</a>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Comunidad y códigos de protogemas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Carrito Lateral -->
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h2>Tu Pedido</h2>
+      <button class="close-cart" id="closeCart">&times;</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="total-price">
+        <span>Total Estimado:</span>
+        <span id="cartTotal" style="color: var(--gold-accent);">0 Mora</span>
+      </div>
+      <button class="btn-submit" onclick="alert('¡Pedido procesado por Paimon!')">Confirmar Pedido</button>
+    </div>
+  </aside>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 HoYoBites Taverna. Inspirado en HoYoverse Games.</p>
+  </footer>
+
+  <script>
+    function navigateTo(sectionId) {
+      document.querySelectorAll('.page-section').forEach(section => {
+        section.classList.remove('active-page');
+      });
+      const targetSection = document.getElementById(sectionId);
+      if (targetSection) targetSection.classList.add('active-page');
+
+      document.querySelectorAll('.nav-menu a').forEach(link => link.classList.remove('active-nav'));
+      const activeLink = document.getElementById(`nav-${sectionId}`);
+      if (activeLink) activeLink.classList.add('active-nav');
+      window.scrollTo(0, 0);
+    }
+
+    const dishes = [
+      { id: 101, title: "Combo Gremio de Aventureros", category: "combos", game: "Genshin Impact", rarity: 5, stars: "★ ★ ★ ★ ★", effect: "Max Buff: ATQ + Vida + Defensa", desc: "Incluye: 1 Tentación de los Adeptus, 1 Pizza de Champiñones y 1 Dango Milk.", price: 15500, oldPrice: 18500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5Mn2VzJBr9GjQmyZF2iq7AdBFJxLoLDsGqqqaEu-xZw&s=10" },
+      { id: 102, title: "Paquete de Viaje Astral", category: "combos", game: "Honkai: Star Rail", rarity: 5, stars: "★ ★ ★ ★ ★", effect: "+50% Regeneración de Energía Cuántica", desc: "Incluye: 1 Ramen Tonkotsu, 1 Arroz Frito Cósmico y 2 Bebidas Mágicas Azules.", price: 8200, oldPrice: 10100, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRHbHpYX5emCzVNWGaq5Z2oh1-k10IwDDeF4x_liIPu5w&s=10" },
+      { id: 103, title: "Dúo Sexto Neón", category: "combos", game: "Zenless Zone Zero", rarity: 4, stars: "★ ★ ★ ★", effect: "+25% Velocidad de Ataque Físico", desc: "Combo urbano: 2 Hamburguesas de Pollo Crujiente y 2 Batidos W-Engine.", price: 9000, oldPrice: 11200, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS23_nz0BXBNtFhPTakcIVBkI58G8170q2icSjWU8uAjw&s=10" },
+
+      { id: 1, title: "Ramen Tonkotsu", category: "ramen", game: "Genshin Impact", rarity: 4, stars: "★ ★ ★ ★", effect: "+30% Vida Máx", desc: "Fideos artesanales servidos en un espeso y sabroso caldo de cerdo.", price: 4000, img: "https://www.196flavors.com/wp-content/uploads/2023/12/Tonkotsu-ramen-FP.jpg" },
+      { id: 9, title: "Ramen Miso Especial", category: "ramen", game: "Genshin Impact", rarity: 4, stars: "★ ★ ★ ★", effect: "+20% Def + 1500 HP", desc: "Ramen con fondo caldo de Miso, huevo marinado y cerdo chashu tierno.", price: 4200, img: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=600&auto=format&fit=crop" },
+      { id: 11, title: "Fideos Fríos con Salsa Secreta", category: "Honkai: Star Rail", rarity: 3, stars: "★ ★ ★", effect: "+10% Agilidad", desc: "Fideos refrescantes favoritos de los habitantes de Xianzhou Luofu.", price: 3100, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbJQkGliT2BdCel58kOnQN-8A6z6U94mLXZphs0APPhg&s=10" },
+
+      { id: 2, title: "Tentación de los Adeptus", category: "carnes", game: "Genshin Impact", rarity: 5, stars: "★ ★ ★ ★ ★", effect: "+372 ATQ y +12% CRIT", desc: "Platillo legendario de Liyue cocinado a fuego lento con ingredientes selectos.", price: 12500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkP-xUvLSBiPbLnrTKKVoHHnr1WSm1IpatpYj7EqnBSg&s=10" },
+      { id: 3, title: "Pollo Crujiente Burg", category: "carnes", game: "Genshin Impact", rarity: 4, stars: "★ ★ ★ ★", effect: "+15% ATQ", desc: "Pechuga de pollo súper crujiente bañada en salsa especial sobre pan de sésamo.", price: 3800, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYrEPxzVomweHBw57xt11gSFuNXgPAuLDXCrWuvg6rLl9k2LyJagAqV_A&s=10" },
+      { id: 8, title: "Pizza de Champiñones", category: "carnes", game: "Genshin Impact", rarity: 3, stars: "★ ★ ★", effect: "+28% Vida + Regeneración", desc: "Una clásica pizza horneada cubierta de queso derretido y champiñones frescos.", price: 3500, img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=600&auto=format&fit=crop" },
+      { id: 12, title: "Arroz Frito Cósmico", category: "carnes", game: "Honkai: Star Rail", rarity: 3, stars: "★ ★ ★", effect: "+12% DEF por 3 turnos", desc: "Salteado estelar con embutidos espaciales que brilla tenuemente en la oscuridad.", price: 2900, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUDLorqpmJiGjk3fdG7rihEOgtKv1qd8JbQQPwLAmQ4g&s=10" },
+
+      { id: 6, title: "Tofu de Almendra", category: "postres", game: "Genshin Impact", rarity: 4, stars: "★ ★ ★ ★", effect: "+30% Vida", desc: "Postre suave con consistencia gelificada y ligero sabor a almendras dulces.", price: 3000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEzmAXviMQca7lrOOYmqgcr6JYjjE6MA4hg-Ey2fwU6jPfAfnA7iTOZKkO&s=10" },
+      { id: 7, title: "Torta de Arándanos", category: "postres", game: "Genshin Impact", rarity: 4, stars: "★ ★ ★ ★", effect: "+95 ATQ", desc: "Esponjoso pastelillo decorado con bayas frescas traídas directamente de Mondstadt.", price: 3200, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRlSSvEqEDagH8me3RUcBUnzTCNpuyR7cKS5eHxD7EzLeDhur0jvATllg&s=10" },
+      { id: 10, title: "Tarta de Mondstadt", category: "postres", game: "Genshin Impact", rarity: 3, stars: "★ ★ ★", effect: "+15% Prob. CRIT", desc: "Crujiente pastel relleno de bayas silvestres de la región del Viento.", price: 2800, img: "https://static.wikia.nocookie.net/gen-impact/images/d/da/Objeto_Tarta_del_aventurero_1.png/revision/latest/scale-to-width/360?cb=20210125023030&path-prefix=es" },
+      { id: 13, title: "Panecillo de Judías de Liyue", category: "postres", game: "Genshin Impact", rarity: 3, stars: "★ ★ ★", effect: "Restaura 850 de Vida", desc: "Tradicional bollito al vapor relleno de una pasta dulce de judías rojas.", price: 1500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaRrHqYxFd_lHSgRN-phN4HW5sJRLKNs2jIv4rrT9nbg&s=10" },
+
+      { id: 4, title: "Dango Milk", category: "bebidas", game: "Genshin Impact", rarity: 4, stars: "★ ★ ★ ★", effect: "+26% Vida Máx", desc: "Bebida cremosa e icónica elaborada con leche fresca y dangos suaves.", price: 2500, img: "https://i.ytimg.com/vi/D7IQB-4Phlo/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLCE94AtTWEm3c4be4fHyqqMljleSg" },
+      { id: 5, title: "Bebida Mágica Azul", category: "bebidas", game: "Honkai: Star Rail", rarity: 4, stars: "★ ★ ★ ★", effect: "+30 pts. Energía", desc: "Cóctel refrescante con matices azulados efervescentes para recuperar fuerzas.", price: 1800, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAHp8s-uAih3Koo38KQUzm3HoRZrm3Jt1oWQdNVUBwPrTo5kCiRvDMazEH&s=10" },
+      { id: 14, title: "Batido W-Engine Flavour", category: "bebidas", game: "Zenless Zone Zero", rarity: 4, stars: "★ ★ ★ ★", effect: "+15% Tasa de Aturdimiento", desc: "Bebida energética de neón directo desde las calles de New Eridu.", price: 2200, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRg58uxzMW5m5NJ9Bv2EjlnD3hXcXNsSYNkOB3m5sqVhA&s=10" }
+    ];
+
+    let cart = [];
+
+    function renderProducts(items) {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = items.map(item => `
+        <div class="product-card rarity-${item.rarity}">
+          <div class="card-img-container">
+            <img src="${item.img}" alt="${item.title}" class="card-img">
+          </div>
+          <div class="card-body">
+            <div class="rarity-stars">${item.stars}</div>
+            <span class="game-tag">${item.game}</span>
+            <h3 class="product-title">${item.title}</h3>
+            <p class="product-effect">${item.effect}</p>
+            <p class="product-desc">${item.desc}</p>
+            <div class="card-footer">
+              <div class="price">
+                ${item.oldPrice ? `<span class="old-price">${item.oldPrice.toLocaleString()}</span>` : ''}
+                <span>${item.price.toLocaleString()} Mora</span>
+              </div>
+              <button class="btn-cook" onclick="addToCart(${item.id})">Pedir</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterMenu(category, element) {
+      document.querySelectorAll('.cat-card').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+      if (category === 'all') {
+        renderProducts(dishes);
+      } else {
+        renderProducts(dishes.filter(d => d.category === category));
+      }
+    }
+
+    function addToCart(id) {
+      cart.push(dishes.find(d => d.id === id));
+      updateCartUI();
+      document.getElementById('cartDrawer').classList.add('open');
+    }
+
+    function updateCartUI() {
+      document.getElementById('cartCount').innerText = cart.length;
+      const container = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin-top: 2rem;">El carrito está vacío</p>`;
+      } else {
+        container.innerHTML = cart.map((item, index) => `
+          <div class="cart-item">
+            <div>
+              <div style="font-size:0.9rem; font-weight:bold;">${item.title}</div>
+              <div style="font-size:0.8rem; color:var(--gold-accent);">${item.price.toLocaleString()} Mora</div>
+            </div>
+            <button onclick="removeFromCart(${index})" style="background:none; border:none; color:#ff4757; cursor:pointer;">✕</button>
+          </div>
+        `).join('');
+      }
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById('cartTotal').innerText = `${total.toLocaleString()} Mora`;
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    document.getElementById('openCart').addEventListener('click', () => document.getElementById('cartDrawer').classList.add('open'));
+    document.getElementById('closeCart').addEventListener('click', () => document.getElementById('cartDrawer').classList.remove('open'));
+
+    renderProducts(dishes);
+  </script>
+</body>
+</html>
